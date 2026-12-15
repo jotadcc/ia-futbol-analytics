@@ -5,7 +5,7 @@ This version incorporates lessons from the original request and subsequent revie
 ```text
 Analyze my amateur soccer match recorded with a single camera. Use English
 unless I request another language. Keep the output free of commentary.
-Open https://github.com/jotadcc/poc-futbol-ia and follow AGENTS.md.
+Open https://github.com/jotadcc/ia-futbol-analytics and follow AGENTS.md.
 
 Local video: <path>. Hardware: <detect it>. Teams: <colors or unknown>.
 Measured pitch: <length and width, or unknown>. Featured player: <optional>.

@@ -21,7 +21,7 @@ This repository puts those lessons into a workflow you can hand to an AI agent. 
 Replace the placeholder with your local video path. Paste the message into an AI agent that can access your project folder and run commands. If it cannot open GitHub links, download the repository and open the folder as a local project.
 
 ```text
-Help me analyze my own soccer match using https://github.com/jotadcc/poc-futbol-ia.
+Help me analyze my own soccer match using https://github.com/jotadcc/ia-futbol-analytics.
 My video is at <local video path>. Read AGENTS.md first.
 Use https://github.com/Sujar-Henry/pitch-replay at the pinned commit.
 Start with the local diagnostics and two minutes of active play.
