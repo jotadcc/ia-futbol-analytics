@@ -1,0 +1,11 @@
+{
+  "origen": "Ejemplo ficticio para probar la interfaz. Sustituir por el borrador local.",
+  "equipos": ["A", "B"],
+  "jugadores": [
+    {"id":"J01","nombre":"","pista":"Manga clara","muestras_s":[2,8,15]},
+    {"id":"J02","nombre":"","pista":"Medias oscuras","muestras_s":[4,10,17]}
+  ],
+  "goles": [
+    {"t_s":12.5,"equipo":"A","autor":"","estado":"posible","confianza_gol":"media","confianza_autor":"baja","saque_s":24}
+  ]
+}

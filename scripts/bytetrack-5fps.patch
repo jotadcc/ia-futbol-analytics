@@ -1,0 +1,15 @@
+diff --git a/src/pitch_replay/extract/track.py b/src/pitch_replay/extract/track.py
+index d83a181..704d597 100644
+--- a/src/pitch_replay/extract/track.py
++++ b/src/pitch_replay/extract/track.py
+@@ -20,7 +20,9 @@ def track_people(
+         tracker = sv.ByteTrack(
+             frame_rate=round(fps),
+             track_activation_threshold=0.25,
+-            lost_track_buffer=round(fps),
++            # ByteTrack scales this 30-fps reference buffer by frame_rate / 30.
++            # Passing fps here scales twice and becomes zero at 5 fps.
++            lost_track_buffer=30,
+             minimum_matching_threshold=0.8,
+         )
+         identities = {}

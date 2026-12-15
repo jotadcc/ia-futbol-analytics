@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob:; media-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Revisión local · Fútbol con IA</title>
+<style>
+*{box-sizing:border-box}body{background:#0d1020;color:#eef2ff;font:16px/1.5 system-ui;margin:auto;max-width:1040px;padding:20px}h1{font-size:clamp(25px,5vw,42px);margin:0}h2{font-size:18px;color:#89ebfc}section,article{padding:14px;border:1px solid #39435a;background:#181e32;border-radius:12px;margin:10px 0}button,input,select{background:#252e48;color:inherit;border:1px solid #52627c;border-radius:7px;font:inherit;padding:7px;max-width:100%;margin:4px}button{cursor:pointer}button:hover,button.primary{background:#8deafa;color:#101428}label{display:inline-block;max-width:100%}video{width:100%;display:block;transform-origin:center}#visor{overflow:hidden;max-height:55vh;display:grid;align-content:center;background:#050712;touch-action:none}video{max-height:55vh}img{max-width:150px;max-height:120px}header{position:sticky;top:0;background:#0d1020;z-index:2;padding:5px}p{color:#c6cce1}#estado{color:#ffbd79}small{display:block}input[type=number]{width:103px}
+</style>
+<h1>Revisión del partido</h1>
+<p>Todo queda en este navegador hasta que descargues el JSON. Al cerrar la pestaña se pierden los cambios sin guardar.</p>
+<label>1 · Borrador o revisión JSON<input id="datos" type="file" accept=".json"></label>
+<label>2 · Video original<input id="archivo" type="file" accept="video/*"></label>
+<header><button id="guardar" class="primary" disabled>Descargar revisión</button> <span id="estado" role="status">Elegí un borrador.</span></header>
+<section><div id="visor"><video id="video" muted playsinline></video></div>
+<button id="play">Reproducir / pausar</button><button id="prev">−0,2 s</button><button id="next">+0,2 s</button>
+<label>Zoom<input type="range" id="zoom" min="1" max="5" step=".25" value="1"></label>
+<output id="reloj">0 s</output><small>Arrastrá el video para mover el encuadre. Doble clic para volver al plano general.</small></section>
+<h2>Jugadores</h2><div id="jugadores"></div>
+<h2>Goles y posibles goles</h2><div id="goles"></div>
+<script>
+'use strict'
+const $=s=>document.getElementById(s), v=$('video'), msg=s=>$('estado').textContent=s
+let data, dirty=false, x=0,y=0,drag
+function el(parent,tag,text=''){let a=document.createElement(tag);a.textContent=text;parent.append(a);return a}
+function change(){dirty=true;msg('Cambios sin descargar')}
+function seek(t){if(!v.duration)return msg('Cargá un video compatible.');v.pause();v.currentTime=Math.min(v.duration,Math.max(0,t));$('visor').scrollIntoView({block:'center'})}
+function btn(p,name,fn){el(p,'button',name).onclick=fn}
+function field(p,obj,key,label,list){
+ let a=el(el(p,'label',label),list?'select':'input')
+ if(list)for(let k of list)el(a,'option',k||'Sin identificar').value=k
+ if(key==='t_s'){a.type='number';a.min=0;a.step='0.01'}
+ a.value=obj[key]??''
+ a.oninput=()=>{obj[key]=key==='t_s'?(a.value===''?null:Number(a.value)):a.value.trim();change()}
+ return a
+}
+function valid(d){
+ if(!Array.isArray(d?.jugadores)||!Array.isArray(d.goles)||!Array.isArray(d.equipos)||d.equipos.length!==2||!d.equipos.every(t=>typeof t==='string'&&t.trim())||new Set(d.equipos).size!==2)return false
+ let ids=d.jugadores.map(j=>j.id)
+ return new Set(ids).size===ids.length&&ids.every(id=>typeof id==='string'&&id.trim())&&d.goles.every(g=>Number.isFinite(g.t_s)&&g.t_s>=0&&d.equipos.includes(g.equipo)&&(!g.autor||ids.includes(g.autor))&&['posible','confirmado','descartado'].includes(g.estado))
+}
+function render(){
+ $('jugadores').replaceChildren();$('goles').replaceChildren()
+ for(let j of data.jugadores){
+  let p=el($('jugadores'),'article');el(p,'strong',j.id+' · '+(j.pista||''))
+  for(let t of j.muestras_s||[])btn(p,t+' s',()=>seek(Number(t)))
+  field(p,j,'nombre','Nombre o alias')
+  field(p,j,'nota','Unir, separar o revisar')
+ }
+ for(let [i,g] of data.goles.entries()){
+  let p=el($('goles'),'article');el(p,'strong','#'+(i+1)+' · Confianza del gol '+(g.confianza_gol||'s/d')+' · Autor '+(g.confianza_autor||'s/d'))
+  btn(p,'Ver definición',()=>seek(g.t_s-8))
+  if(Number.isFinite(g.saque_s))btn(p,'Ver saque',()=>seek(g.saque_s-2))
+  let t=field(p,g,'t_s','Segundo del gol')
+  btn(p,'Usar instante actual',()=>{if(v.duration){t.value=v.currentTime.toFixed(2);t.oninput()}})
+  field(p,g,'equipo','Equipo',data.equipos)
+  field(p,g,'autor','Autor',['',...data.jugadores.map(j=>j.id)])
+  field(p,g,'estado','Gol',['posible','confirmado','descartado'])
+  field(p,g,'nota','Evidencia o duda')
+ }
+}
+$('datos').onchange=async e=>{
+ const file=e.target.files[0];if(!file||dirty&&!confirm('¿Reemplazar los cambios sin descargar?'))return
+ try{let d=JSON.parse(await file.text());if(!valid(d)||d.jugadores.some(j=>j.muestras_s!=null&&!Array.isArray(j.muestras_s)))throw Error()
+ data=d;render();dirty=false;$('guardar').disabled=false;msg('Revisión cargada')}
+ catch{msg('JSON incompatible. Consultá docs/02-revision.md.')}
+}
+$('archivo').onchange=e=>{let f=e.target.files[0];if(!f)return;if(v.src)URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(f);v.ondblclick()}
+v.onerror=()=>msg('Video incompatible. Probá un MP4 H.264 con los mismos tiempos.')
+$('play').onclick=()=>v.paused?v.play().catch(()=>msg('Revisá el video.')):v.pause()
+$('prev').onclick=()=>seek(v.currentTime-.2);$('next').onclick=()=>seek(v.currentTime+.2)
+v.ontimeupdate=()=>$('reloj').textContent=v.currentTime.toFixed(2)+' s'
+function zoom(){let k=Number($('zoom').value);if(k===1)x=y=0;v.style.transform='translate('+x+'px,'+y+'px) scale('+k+')'}
+$('zoom').oninput=zoom;v.ondblclick=()=>{$('zoom').value=1;zoom()}
+v.onpointerdown=e=>{v.setPointerCapture(e.pointerId);drag=[e.clientX-x,e.clientY-y]}
+v.onpointermove=e=>{if(drag){x=e.clientX-drag[0];y=e.clientY-drag[1];zoom()}}
+v.onlostpointercapture=()=>drag=null
+$('guardar').onclick=()=>{
+ if(!valid(data))return msg('Revisá los tiempos, equipos e IDs.')
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='revision.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);dirty=false;msg('Descarga solicitada.')
+}
+window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=''}}
+</script></html>
