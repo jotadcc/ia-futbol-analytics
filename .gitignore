@@ -1,0 +1,15 @@
+# Archivos locales y material privado
+.DS_Store
+.venv/
+__pycache__/
+.env*
+trabajo/
+datos/
+pitch-replay/
+*.mp4
+!media/Julio_X_2934_2D_v2.mp4
+*.mov
+*.mkv
+*.parquet
+*.pt
+*.pth
