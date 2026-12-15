@@ -6,6 +6,8 @@ Can you reconstruct a soccer match from a single wide shot? We tried it with a f
 
 [![Watch a 30-second play with player tracking, a 2D pitch, a heatmap and match stats](media/cover.jpg)](media/Julio_X_2934_2D_v2.mp4)
 
+https://github.com/user-attachments/assets/5cf9ffcd-8f54-4c7e-a384-fba227adf88d
+
 **[Watch or download the original demo](media/Julio_X_2934_2D_v2.mp4)** · MP4 · 30 seconds · 1080p · 19.7 MB · Spanish graphics
 
 [Read the case study and accuracy limits](docs/poc.md) · [Open the full prompt](PROMPT.md)
