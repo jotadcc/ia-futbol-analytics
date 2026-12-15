@@ -11,6 +11,9 @@ datos/
 pitch-replay/
 *.mp4
 !media/Julio_X_2934_2D_v2.mp4
+*.insv
+*.lrv
+parts.txt
 *.mov
 *.mkv
 *.parquet
@@ -25,6 +28,7 @@ pitch-replay/
 *.jpg
 *.png
 !media/cover.jpg
+!media/insta360-studio.png
 *.csv
 *.json
 !example.json

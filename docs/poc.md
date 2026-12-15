@@ -5,7 +5,7 @@
 | Component | What we used |
 | --- | --- |
 | Computer | MacBook Pro M2, Apple Silicon, macOS, no CUDA |
-| Capture | Fixed Insta360 camera, covered pitch, framed panoramic export |
+| Capture | [Fixed Insta360 X3 near halfway](camera.md), 5.7K 360° at 30 fps on a covered pitch, reframed in Insta360 Studio |
 | Input | MP4, HEVC Main, 3840×2160, 30000/1001 fps, roughly 50 Mb/s, 48 kHz stereo AAC |
 | Duration and size | 1 h 07 min 57.63 s, about 25.6 GB |
 | Environment | Python 3.12, uv, PyTorch with MPS, RF-DETR Nano COCO, OpenCV, NumPy, SciPy, pandas and FFmpeg |

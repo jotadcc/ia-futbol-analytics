@@ -1,5 +1,7 @@
 # 0 · Test two minutes before processing an hour
 
+**Starting with 360° footage or multiple recordings?** Follow the [camera and export guide](camera.md) first. Use the joined, flat MP4 as the source and keep a list of cut times.
+
 Start in the project root. You need Python 3.12, Git, uv and FFmpeg with ffprobe. The commands use bash or zsh. Adapt paths and variables for Windows. The diagnostic script uses only the Python standard library and ffprobe.
 
 ```sh
