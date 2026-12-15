@@ -5,7 +5,9 @@ import json
 import math
 from fractions import Fraction
 from pathlib import Path
+import os
 import shutil
+import tempfile
 import subprocess
 import sys
 
@@ -38,6 +40,33 @@ def diagnostics(video):
                     name: bool(shutil.which(name)) for name in ("ffmpeg", "ffprobe", "git", "uv")})
 
 
+def write_json_atomic(path, data):
+    """Write JSON to a unique temp file in the same directory, then replace atomically.
+
+    A stale temp file left by an interrupted run never blocks the next run.
+    """
+    fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+            f.flush()
+            os.fsync(f.fileno())
+        # mkstemp creates the file as 0600; keep the permissions a regular write would give.
+        if path.exists():
+            os.chmod(tmp_name, path.stat().st_mode & 0o777)
+        else:
+            mask = os.umask(0)
+            os.umask(mask)
+            os.chmod(tmp_name, 0o666 & ~mask)
+        os.replace(tmp_name, path)
+    except BaseException:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("video", type=Path, help="Path to the local match video")
@@ -60,10 +89,7 @@ def main():
     for file, data in [(out / "video.json", info), (state, old)]:
         if file == state and file.exists():
             continue
-        tmp = file.with_suffix(".json.tmp")
-        with tmp.open("x", encoding="utf8") as f:
-            json.dump(data, f, ensure_ascii=False, indent=2)
-        tmp.replace(file)
+        write_json_atomic(file, data)
     print(json.dumps(dict(info, stage=old["stage"],
                           free_GiB=round(shutil.disk_usage(out).free / 2**30, 1)), ensure_ascii=False))
 
