@@ -4,7 +4,6 @@ By [@jota_dcc on X](https://x.com/jota_dcc) · Built with **[Sujar-Henry/pitch-r
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat)](LICENSE)
 [![Prompt safety check](https://github.com/jotadcc/ia-futbol-analytics/actions/workflows/prompt-safety.yml/badge.svg)](https://github.com/jotadcc/ia-futbol-analytics/actions/workflows/prompt-safety.yml)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/jotadcc/ia-futbol-analytics/badge)](https://scorecard.dev/viewer/?uri=github.com/jotadcc/ia-futbol-analytics)
 
 Can you reconstruct a soccer match from a single wide shot? We tried it with a fixed Insta360 camera and a MacBook Pro M2. This repository gives your AI agent the prompts, technical decisions and review steps we used to turn the footage into player tracks, estimated stats, heatmaps and a match dashboard.
 
