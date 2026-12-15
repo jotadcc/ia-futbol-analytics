@@ -2,10 +2,12 @@
 
 By [@jota_dcc on X](https://x.com/jota_dcc) · Built with **[Sujar-Henry/pitch-replay](https://github.com/Sujar-Henry/pitch-replay)**
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat)](LICENSE)
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm_Noncommercial_1.0.0-blue?style=flat)](LICENSE)
 [![Prompt safety check](https://github.com/jotadcc/ia-futbol-analytics/actions/workflows/prompt-safety.yml/badge.svg)](https://github.com/jotadcc/ia-futbol-analytics/actions/workflows/prompt-safety.yml)
 
 Can you reconstruct a soccer match from a single wide shot? We tried it with a fixed Insta360 camera and a MacBook Pro M2. This repository gives your AI agent the prompts, technical decisions and review steps we used to turn the footage into player tracks, estimated stats, heatmaps and a match dashboard.
+
+This repository is a public proof-of-concept/demo. Active development continues privately.
 
 [![Watch a 30-second play with player tracking, a 2D pitch, a heatmap and match stats](media/cover.jpg)](media/Julio_X_2934_2D_v2.mp4)
 
@@ -71,6 +73,8 @@ This is a workflow for an AI coding agent. It includes a diagnostic script, a lo
 
 ## Credits and licensing
 
-[Sujar Henry’s pitch-replay](https://github.com/Sujar-Henry/pitch-replay/tree/20b7ec3e065b985c10953300f9d732962dbe26c4) provided the technical foundation. See its [original MIT license](docs/LICENSE-pitch-replay.txt).
+[Sujar Henry’s pitch-replay](https://github.com/Sujar-Henry/pitch-replay/tree/20b7ec3e065b985c10953300f9d732962dbe26c4) provided the technical foundation. See its [original MIT license](docs/LICENSE-pitch-replay.txt). Third-party code keeps its own license. This change does not relicense pitch-replay or any other third-party work.
 
-Original scripts, guides and prompts © 2026 jotadcc, distributed under [MIT](LICENSE). **The video, cover image and Studio screenshot in `media/` are excluded from the MIT license.** They illustrate the result. This license grants no permission to reuse those media files.
+Versions and commits published up to and including the last commit before this change (`5b28b8e848f113fbb8b64c1fb9751842bc934f72`) were released under the MIT License and remain available under MIT. From this change onward the repository is licensed under [PolyForm Noncommercial 1.0.0](LICENSE). Commercial use requires a separate license from the author (contact via GitHub @jotadcc).
+
+Original scripts, guides and prompts © 2026 Julio Dinocco. **The video, cover image and Studio screenshot in `media/` are excluded from both the earlier MIT license and PolyForm Noncommercial 1.0.0.** They illustrate the result. Neither license grants permission to reuse those media files.
