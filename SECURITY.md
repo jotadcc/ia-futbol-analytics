@@ -29,8 +29,8 @@ Use fictional data and a minimal example for bug reports. Keep match footage, fu
 
 ## License scope
 
-The original scripts, guides, prompts and fictional example are distributed under [MIT](LICENSE), © 2026 jotadcc. Keep the applicable notices when adapting or redistributing these files.
+Versions and commits published up to and including the last commit before this change (`5b28b8e848f113fbb8b64c1fb9751842bc934f72`) were released under the MIT License and remain available under MIT. From this change onward, the original scripts, guides, prompts and fictional example are distributed under the [PolyForm Noncommercial License 1.0.0](LICENSE), © 2026 Julio Dinocco. Commercial use requires a separate license from the author (contact via GitHub @jotadcc). Keep the applicable notices, including every plain-text line that begins with `Required Notice:`, when adapting or redistributing these files.
 
-The optional patch includes context from [pitch-replay by Sujar Henry](https://github.com/Sujar-Henry/pitch-replay). Its [full MIT notice](docs/LICENSE-pitch-replay.txt) is included. Obtain the upstream project separately. Model weights, dependencies, codecs and services have their own terms. Review them for your intended use.
+The optional patch includes context from [pitch-replay by Sujar Henry](https://github.com/Sujar-Henry/pitch-replay). Its [full MIT notice](docs/LICENSE-pitch-replay.txt) is included and unchanged. This repository does not relicense pitch-replay or other third-party code. Obtain the upstream project separately. Model weights, dependencies, codecs and services have their own terms. Review them for your intended use.
 
-**Media exclusion.** The MP4, cover image and Insta360 Studio screenshot in `media/` illustrate the result. They are excluded from this repository’s MIT license. Contact the relevant rights holders for permission to reuse them.
+**Media exclusion.** The MP4, cover image and Insta360 Studio screenshot in `media/` illustrate the result. They are excluded from this repository’s license, including the earlier MIT grant and PolyForm Noncommercial 1.0.0. Contact the relevant rights holders for permission to reuse them.
