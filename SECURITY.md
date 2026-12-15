@@ -19,4 +19,4 @@ The original scripts, guides, prompts and fictional example are distributed unde
 
 The optional patch includes context from [pitch-replay by Sujar Henry](https://github.com/Sujar-Henry/pitch-replay). Its [full MIT notice](docs/LICENSE-pitch-replay.txt) is included. Obtain the upstream project separately. Model weights, dependencies, codecs and services have their own terms. Review them for your intended use.
 
-**Media exclusion.** The MP4 and cover image in `media/` illustrate the result. They are excluded from this repository’s MIT license. Contact the relevant rights holders for permission to reuse them.
+**Media exclusion.** The MP4, cover image and Insta360 Studio screenshot in `media/` illustrate the result. They are excluded from this repository’s MIT license. Contact the relevant rights holders for permission to reuse them.

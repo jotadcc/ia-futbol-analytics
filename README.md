@@ -10,7 +10,7 @@ https://github.com/user-attachments/assets/5cf9ffcd-8f54-4c7e-a384-fba227adf88d
 
 **[Watch or download the original demo](media/Julio_X_2934_2D_v2.mp4)** · MP4 · 30 seconds · 1080p · 19.7 MB · Spanish graphics
 
-[Read the case study and accuracy limits](docs/poc.md) · [Open the full prompt](PROMPT.md)
+[Camera setup and export](docs/camera.md) · [Read the case study and accuracy limits](docs/poc.md) · [Open the full prompt](PROMPT.md)
 
 ## Why this repository?
 
@@ -46,7 +46,21 @@ Use the [extended prompt](PROMPT.md) to specify your hardware, team colors and d
 
 This is a workflow for an AI coding agent. It includes a diagnostic script, a local review page, an optional tracking patch and data specifications. **Your agent still needs to implement the match-specific tracking, metrics and visualizations.** To save tokens, it reads one stage at a time and keeps a short progress file. The full match, player database and private working files stay off GitHub.
 
-## Before you record
+## Camera setup and match footage
+
+| Step | Setup used in this match |
+| --- | --- |
+| Capture | **Insta360 X3** · 360° video · 5.7K at 30 fps |
+| Mount | **Ulanzi C029 magnetic mount** and a **1.20 m selfie stick** (about 47.2 in, or 3 ft 11 in) |
+| Position | Along the touchline, as close as possible to the halfway line, looking across the pitch |
+| Reframe | Insta360 Studio · Direction Lock · fixed 16:9 view with both goals in frame |
+| Analysis input | One flat 4K MP4 at 29.97 fps, assembled from the exported segments |
+
+[![Insta360 Studio showing three recording segments and the wide view of both goals](media/insta360-studio.png)](media/insta360-studio.png)
+
+**[Follow the recording and export guide](docs/camera.md)** to match the framing across segments, join two or three MP4s with FFmpeg or an editor, and check for gaps before tracking.
+
+### Before you record
 
 - Mount the camera high and keep both goals, the center spot and touchlines visible. Check glare and the far corners. Avoid mid-game zoom, camera movement and lens changes.
 - Export a framed panoramic MP4 and keep the original. We used 4K at 29.97 fps. Measure the pitch if possible and choose contrasting bibs.
@@ -56,4 +70,4 @@ This is a workflow for an AI coding agent. It includes a diagnostic script, a lo
 
 [Sujar Henry’s pitch-replay](https://github.com/Sujar-Henry/pitch-replay/tree/20b7ec3e065b985c10953300f9d732962dbe26c4) provided the technical foundation. See its [original MIT license](docs/LICENSE-pitch-replay.txt).
 
-Original scripts, guides and prompts © 2026 jotadcc, distributed under [MIT](LICENSE). **The video and cover image in `media/` are excluded from the MIT license.** They illustrate the result. This license grants no permission to reuse those media files.
+Original scripts, guides and prompts © 2026 jotadcc, distributed under [MIT](LICENSE). **The video, cover image and Studio screenshot in `media/` are excluded from the MIT license.** They illustrate the result. This license grants no permission to reuse those media files.
