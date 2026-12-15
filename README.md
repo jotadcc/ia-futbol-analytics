@@ -1,48 +1,57 @@
-# Fútbol amateur con IA · de una cámara fija al mapa de calor
+# Amateur soccer with AI · From one camera to a 2D replay
 
-Por [@jota_dcc en X](https://x.com/jota_dcc) · [Código y guía de uso](#empezá-con-este-mensaje)
+By [@jota_dcc on X](https://x.com/jota_dcc) · Built with **[Sujar-Henry/pitch-replay](https://github.com/Sujar-Henry/pitch-replay)**
 
-Usamos **[Sujar-Henry/pitch-replay](https://github.com/Sujar-Henry/pitch-replay)** para convertir una toma panorámica en una repetición 2D. Esta guía reúne las decisiones de una prueba real en una **MacBook Pro M2** y las traduce a instrucciones para tu agente de IA.
+Can you reconstruct a soccer match from a single wide shot? We tried it with a fixed Insta360 camera and a MacBook Pro M2. This repository gives your AI agent the prompts, technical decisions and review steps we used to turn the footage into player tracks, estimated stats, heatmaps and a match dashboard.
 
-[![Ver 30 segundos del partido con seguimiento de Julio, cancha 2D, mapa de calor y métricas](media/portada.jpg)](media/Julio_X_2934_2D_v2.mp4)
+[![Watch a 30-second play with player tracking, a 2D pitch, a heatmap and match stats](media/cover.jpg)](media/Julio_X_2934_2D_v2.mp4)
 
-**[Ver o descargar el clip original · MP4 · 30 s · 1080p · 19,7 MB](media/Julio_X_2934_2D_v2.mp4)** · [Qué se probó y cuánto confiar](docs/poc.md)
+**[Watch or download the original demo](media/Julio_X_2934_2D_v2.mp4)** · MP4 · 30 seconds · 1080p · 19.7 MB · Spanish graphics
 
-## Empezá con este mensaje
+[Read the case study and accuracy limits](docs/poc.md) · [Open the full prompt](PROMPT.md)
 
-Copiá el bloque, cambiá la ruta y pegalo en una IA con acceso a tu equipo. Si tu agente no abre enlaces, descargá el repositorio y abrí la carpeta como proyecto.
+## Why this repository?
+
+After I [shared the result on X](https://x.com/jota_dcc/status/2132548820726677736), I wanted other players to be able to try the same thing with their own footage. The clip shows the outcome. It leaves out the hours spent figuring out why a player changed IDs, why the ball jumped across the replay, or why a suspected goal showed only a restart.
+
+This repository puts those lessons into a workflow you can hand to an AI agent. Start with two minutes of play, check the evidence yourself and save each decision. The next session can pick up from a small progress file, saving tokens and avoiding repeat analysis of the full match.
+
+## Start with this prompt
+
+Replace the placeholder with your local video path. Paste the message into an AI agent that can access your project folder and run commands. If it cannot open GitHub links, download the repository and open the folder as a local project.
 
 ```text
-Quiero analizar un partido propio con https://github.com/jotadcc/poc-futbol-ia
-Mi video está en <ruta local al archivo>. Leé primero AGENTS.md.
-Usá https://github.com/Sujar-Henry/pitch-replay en el commit indicado.
-Empezá por el diagnóstico y dos minutos con la pelota en juego.
-Mostrame la calibración, IDs, pelota, cifras de cobertura, clip y costo estimado.
-Frená ahí para mi revisión. Conservá todo local. No publiques ni subas mi video.
+Help me analyze my own soccer match using https://github.com/jotadcc/poc-futbol-ia.
+My video is at <local video path>. Read AGENTS.md first.
+Use https://github.com/Sujar-Henry/pitch-replay at the pinned commit.
+Start with the local diagnostics and two minutes of active play.
+Show me calibration, player IDs, ball tracking, coverage, a preview clip,
+estimated runtime and disk requirements. Stop for my review.
+Keep everything local. Do not upload or publish my footage.
 ```
 
-Para personalizar objetivos, hardware y entregables usá el [prompt completo](PROMPT.md). **Con el mensaje corto alcanza.** Un chat sin terminal puede guiarte y preparar código. Para procesar el video necesitás un entorno que pueda leerlo y ejecutar Python y FFmpeg.
+Use the [extended prompt](PROMPT.md) to specify your hardware, team colors and deliverables. A text-only assistant can prepare commands and explain results. Processing requires local access to the footage, Python and FFmpeg.
 
-## Qué vas a obtener
+## What you can build
 
-| Paso | Resultado revisable | Guía |
+| Stage | What to review | Instructions |
 | --- | --- | --- |
-| 0 · Prueba | Diagnóstico, demo offline, calibración y muestra de dos minutos | [Arranque](docs/00-prueba.md) |
-| 1 · Seguimiento | Bloques reanudables, pelota y jugadores con ID persistente | [Tracking](docs/01-tracking.md) |
-| 2 · Revisión | Fichas para asignar nombres y secuencias de gol para confirmar o descartar | [Revisión](docs/02-revision.md) |
-| 3 · Estadísticas | Tablas, mapas, red de pases y dashboard local para celular | [Datos y dashboard](docs/03-dashboard.md) |
-| 4 · Video | Repetición 2D, clip para redes y marcador | [Video](docs/04-video.md) |
+| 0 · Pilot | Diagnostics, offline demo, calibration and a two-minute sample | [Get started](docs/00-pilot.md) |
+| 1 · Tracking | Resumable blocks, ball trajectory and persistent player IDs | [Track the match](docs/01-tracking.md) |
+| 2 · Review | Player names, identity corrections, goal footage and restarts | [Review players and goals](docs/02-review.md) |
+| 3 · Statistics | Tables, heatmaps, passing networks and a mobile-friendly local dashboard | [Build the dashboard](docs/03-dashboard.md) |
+| 4 · Video | 2D replay, social clip and scoreboard | [Export video](docs/04-video.md) |
 
-Incluye herramientas de diagnóstico y revisión local, un parche opcional y contratos de datos. El agente implementa las adaptaciones de tracking, cálculo y visualización para tu cancha. Para evitar gastar tokens en cada sesión, conserva un estado breve y lee una guía por vez. No se incluye el partido completo, una base de jugadores ni un modelo entrenado con sus caras.
+This is a workflow for an AI coding agent. It includes a diagnostic script, a local review page, an optional tracking patch and data specifications. **Your agent still needs to implement the match-specific tracking, metrics and visualizations.** To save tokens, it reads one stage at a time and keeps a short progress file. The full match, player database and private working files stay off GitHub.
 
-## Antes de grabar
+## Before you record
 
-- Fijá la cámara alta, con los dos arcos, el centro y las líneas visibles. Evitá moverla, hacer zoom o cambiar de lente. Probá a contraluz y en las esquinas.
-- Exportá un MP4 panorámico ya encuadrado. En la prueba usamos Insta360, 4K y 29,97 fps. Mantené el original. Si podés, medí la cancha y elegí pecheras contrastantes.
-- Acordá la filmación y el uso de imágenes. El análisis puede hacerse con seudónimos. Revisá [privacidad, publicación y licencias](SEGURIDAD.md).
+- Mount the camera high and keep both goals, the center spot and touchlines visible. Check glare and the far corners. Avoid mid-game zoom, camera movement and lens changes.
+- Export a framed panoramic MP4 and keep the original. We used 4K at 29.97 fps. Measure the pitch if possible and choose contrasting bibs.
+- Agree on how the footage will be used. You can work with aliases. Read the [privacy and publication checklist](SECURITY.md) before sharing.
 
-## Créditos y uso
+## Credits and licensing
 
-Base técnica de **Sujar Henry**, [pitch-replay en la revisión utilizada](https://github.com/Sujar-Henry/pitch-replay/tree/20b7ec3e065b985c10953300f9d732962dbe26c4) · [Licencia MIT original](docs/LICENSE-pitch-replay.txt).
+[Sujar Henry’s pitch-replay](https://github.com/Sujar-Henry/pitch-replay/tree/20b7ec3e065b985c10953300f9d732962dbe26c4) provided the technical foundation. See its [original MIT license](docs/LICENSE-pitch-replay.txt).
 
-Scripts, guías y prompts propios © 2026 jotadcc bajo [MIT](LICENSE). **El clip y la portada en `media/` quedan excluidos de MIT**. Se muestran como ejemplo. No se concede permiso para reutilizar ese material audiovisual por esta licencia.
+Original scripts, guides and prompts © 2026 jotadcc, distributed under [MIT](LICENSE). **The video and cover image in `media/` are excluded from the MIT license.** They illustrate the result. This license grants no permission to reuse those media files.

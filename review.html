@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob:; media-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Local review · Soccer with AI</title>
+<style>
+*{box-sizing:border-box}body{background:#0d1020;color:#eef2ff;font:16px/1.5 system-ui;margin:auto;max-width:1040px;padding:20px}h1{font-size:clamp(25px,5vw,42px);margin:0}h2{font-size:18px;color:#89ebfc}section,article{padding:14px;border:1px solid #39435a;background:#181e32;border-radius:12px;margin:10px 0}button,input,select{background:#252e48;color:inherit;border:1px solid #52627c;border-radius:7px;font:inherit;padding:7px;max-width:100%;margin:4px}button{cursor:pointer}button:hover,button.primary{background:#8deafa;color:#101428}label{display:inline-block;max-width:100%}video{width:100%;display:block;transform-origin:center}#viewer{overflow:hidden;max-height:55vh;display:grid;align-content:center;background:#050712;touch-action:none}video{max-height:55vh}img{max-width:150px;max-height:120px}header{position:sticky;top:0;background:#0d1020;z-index:2;padding:5px}p{color:#c6cce1}#status{color:#ffbd79}small{display:block}input[type=number]{width:103px}
+</style>
+<h1>Match review</h1>
+<p>Your edits stay in this tab. Download the JSON before closing it or you will lose unsaved changes.</p>
+<label>1 · Draft or review JSON<input id="draft" type="file" accept=".json"></label>
+<label>2 · Source video<input id="fileInput" type="file" accept="video/*"></label>
+<header><button id="save" class="primary" disabled>Download review</button> <span id="status" role="status">Select a draft.</span></header>
+<section><div id="viewer"><video id="video" muted playsinline></video></div>
+<button id="play">Play / pause</button><button id="prev">−0.2 s</button><button id="next">+0.2 s</button>
+<label>Zoom<input type="range" id="zoom" min="1" max="5" step=".25" value="1"></label>
+<output id="clock">0 s</output><small>Drag to pan. Double-click to reset the view.</small></section>
+<h2>Players</h2><div id="players"></div>
+<h2>Goals and possible goals</h2><div id="goals"></div>
+<script>
+'use strict'
+const $=s=>document.getElementById(s), v=$('video'), msg=s=>$('status').textContent=s
+let data, dirty=false, x=0,y=0,drag
+function el(parent,tag,text=''){let a=document.createElement(tag);a.textContent=text;parent.append(a);return a}
+function change(){dirty=true;msg('Unsaved changes')}
+function seek(t){if(!v.duration)return msg('Load a supported video.');v.pause();v.currentTime=Math.min(v.duration,Math.max(0,t));$('viewer').scrollIntoView({block:'center'})}
+function btn(p,name,fn){el(p,'button',name).onclick=fn}
+function field(p,obj,key,label,list){
+ let a=el(el(p,'label',label),list?'select':'input')
+ if(list)for(let k of list)el(a,'option',k||'Unknown').value=k
+ if(key==='t_s'){a.type='number';a.min=0;a.step='0.01'}
+ a.value=obj[key]??''
+ a.oninput=()=>{obj[key]=key==='t_s'?(a.value===''?null:Number(a.value)):a.value.trim();change()}
+ return a
+}
+// Import older drafts without translating player names or free-form notes.
+function importDraft(d){
+ if(!Array.isArray(d?.jugadores)||!Array.isArray(d.goles))return d
+ const keys={"jugadores":"players","goles":"goals","equipos":"teams","equipo":"team","autor":"scorer","estado":"status","confianza_gol":"goal_confidence","confianza_autor":"scorer_confidence","muestras_s":"samples_s","saque_s":"restart_s","nombre":"name","pista":"hint","nota":"note","origen":"source"}
+ const convert=row=>Object.fromEntries(Object.entries(row).map(([key,value])=>[Object.hasOwn(keys,key)?keys[key]:key,value]))
+ const values={posible:'possible',confirmado:'confirmed',descartado:'rejected',alta:'high',media:'medium',baja:'low'}
+ const out=convert(d)
+ out.players=out.players.map(convert)
+ out.goals=out.goals.map(row=>{
+  const g=convert(row)
+  for(const k of ['status','goal_confidence','scorer_confidence'])if(Object.hasOwn(values,g[k]))g[k]=values[g[k]]
+  return g
+ })
+ return out
+}
+function valid(d){
+ if(!Array.isArray(d?.players)||!Array.isArray(d.goals)||!Array.isArray(d.teams)||d.teams.length!==2||!d.teams.every(t=>typeof t==='string'&&t.trim())||new Set(d.teams).size!==2)return false
+ let ids=d.players.map(j=>j.id)
+ return new Set(ids).size===ids.length&&ids.every(id=>typeof id==='string'&&id.trim())&&d.goals.every(g=>Number.isFinite(g.t_s)&&g.t_s>=0&&d.teams.includes(g.team)&&(!g.scorer||ids.includes(g.scorer))&&['possible','confirmed','rejected'].includes(g.status))
+}
+function render(){
+ $('players').replaceChildren();$('goals').replaceChildren()
+ for(let j of data.players){
+  let p=el($('players'),'article');el(p,'strong',j.id+' · '+(j.hint||''))
+  for(let t of j.samples_s||[])btn(p,t+' s',()=>seek(Number(t)))
+  field(p,j,'name','Name or alias')
+  field(p,j,'note','Merge, split or review')
+ }
+ for(let [i,g] of data.goals.entries()){
+  let p=el($('goals'),'article');el(p,'strong','#'+(i+1)+' · Goal confidence · '+(g.goal_confidence||'N/A')+' · Scorer confidence · '+(g.scorer_confidence||'N/A'))
+  btn(p,'Watch finish',()=>seek(g.t_s-8))
+  if(Number.isFinite(g.restart_s))btn(p,'Watch restart',()=>seek(g.restart_s-2))
+  let t=field(p,g,'t_s','Goal time (s)')
+  btn(p,'Use current time',()=>{if(v.duration){t.value=v.currentTime.toFixed(2);t.oninput()}})
+  field(p,g,'team','Team',data.teams)
+  field(p,g,'scorer','Scorer',['',...data.players.map(j=>j.id)])
+  field(p,g,'status','Goal status',['possible','confirmed','rejected'])
+  field(p,g,'note','Evidence or uncertainty')
+ }
+}
+$('draft').onchange=async e=>{
+ const file=e.target.files[0];if(!file||dirty&&!confirm('Discard unsaved changes?'))return
+ try{let d=importDraft(JSON.parse(await file.text()));if(!valid(d)||d.players.some(j=>j.samples_s!=null&&!Array.isArray(j.samples_s)))throw Error()
+ data=d;render();dirty=false;$('save').disabled=false;msg('Review loaded')}
+ catch{msg('Invalid JSON. See docs/02-review.md.')}
+}
+$('fileInput').onchange=e=>{let f=e.target.files[0];if(!f)return;if(v.src)URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(f);v.ondblclick()}
+v.onerror=()=>msg('Unsupported video. Try an H.264 MP4 with the same timing.')
+$('play').onclick=()=>v.paused?v.play().catch(()=>msg('Check the video file.')):v.pause()
+$('prev').onclick=()=>seek(v.currentTime-.2);$('next').onclick=()=>seek(v.currentTime+.2)
+v.ontimeupdate=()=>$('clock').textContent=v.currentTime.toFixed(2)+' s'
+function zoom(){let k=Number($('zoom').value);if(k===1)x=y=0;v.style.transform='translate('+x+'px,'+y+'px) scale('+k+')'}
+$('zoom').oninput=zoom;v.ondblclick=()=>{$('zoom').value=1;zoom()}
+v.onpointerdown=e=>{v.setPointerCapture(e.pointerId);drag=[e.clientX-x,e.clientY-y]}
+v.onpointermove=e=>{if(drag){x=e.clientX-drag[0];y=e.clientY-drag[1];zoom()}}
+v.onlostpointercapture=()=>drag=null
+$('save').onclick=()=>{
+ if(!valid(data))return msg('Check timestamps, teams and IDs.')
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='review.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);dirty=false;msg('Download requested.')
+}
+window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=''}}
+</script></html>

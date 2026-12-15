@@ -1,0 +1,11 @@
+{
+  "source": "Fictional data for testing the reviewer. Replace with a local draft.",
+  "teams": ["A", "B"],
+  "players": [
+    {"id":"J01","name":"","hint":"Light sleeves","samples_s":[2,8,15]},
+    {"id":"J02","name":"","hint":"Dark socks","samples_s":[4,10,17]}
+  ],
+  "goals": [
+    {"t_s":12.5,"team":"A","scorer":"","status":"possible","goal_confidence":"medium","scorer_confidence":"low","restart_s":24}
+  ]
+}

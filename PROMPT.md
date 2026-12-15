@@ -1,46 +1,56 @@
-# Prompt completo para adaptar
+# Full prompt for your AI agent
 
-Versión depurada del pedido original con las correcciones de la prueba. Copiá el bloque en lugar del prompt corto cuando quieras definir más detalles.
+This version incorporates lessons from the original request and subsequent reviews. Use it instead of the short prompt when you want to specify the full workflow.
 
 ```text
-Analizá mi partido amateur grabado desde una sola cámara. Trabajá en español,
-sin relato. Abrí https://github.com/jotadcc/poc-futbol-ia y seguí AGENTS.md.
-Video local: <ruta>. Hardware: <detectalo>. Equipos: <colores o por confirmar>.
-Cancha medida: <largo y ancho o desconocidos>. Jugador destacado: <opcional>.
-Entregables: <dashboard privado, CSV, mapas, clip social, marcador>.
+Analyze my amateur soccer match recorded with a single camera. Use English
+unless I request another language. Keep the output free of commentary.
+Open https://github.com/jotadcc/poc-futbol-ia and follow AGENTS.md.
 
-Usá https://github.com/Sujar-Henry/pitch-replay con el commit fijado en la guía.
-Leé README, pipeline y auto_pitch, corré demo offline y stats. Explicá qué
-resuelve la librería, qué falta implementar y qué podés ejecutar realmente.
-Guardá un registro de versiones y de la precisión observada en mi muestra.
+Local video: <path>. Hardware: <detect it>. Teams: <colors or unknown>.
+Measured pitch: <length and width, or unknown>. Featured player: <optional>.
+Deliverables: <private dashboard, CSVs, heatmaps, social clip, scoreboard>.
 
-Primero elegí dos minutos en juego. Revisá líneas curvas, estabilidad, cortes
-y orientación. Probá calibración automática si hay pesos compatibles. Si falla,
-calibrá por tramo estable. Conservá detalle con mosaicos y 5–10 muestras/s.
-Mostrame un frame con líneas, IDs y equipos, un clip corto, cobertura real
-de pelota, fallos de identidad, stats y estimación de tiempo y disco.
-Esperá mi aprobación antes de procesar el resto.
+Use https://github.com/Sujar-Henry/pitch-replay at the pinned commit.
+Read the README, pipeline and auto_pitch. Run the offline demo and stats.
+Explain which parts the library handles, what you must implement and what
+you can actually run. Log versions and accuracy observed on my sample.
 
-Después procesá por bloques con solapamiento y progreso reanudable.
-Separá los fragmentos del tracker de la identidad de una persona.
-Dame una página local para agrupar, separar y nombrar jugadores. Permití
-cambios de equipo y arquero. Nunca asignes un nombre por parecido facial.
-Revisemos goles y posibles goles con secuencias ampliables del arco, reloj,
-autor, confianza y saque del medio aparte. Quiero confirmar, corregir,
-descartar y exportar mis decisiones sin perderlas al recalcular.
+Choose two minutes of active play. Check curved lines, camera stability,
+cuts and orientation. Try automatic calibration with compatible weights.
+If unavailable or unstable, calibrate each stable camera segment manually.
+Keep distant detail with overlapping tiles and sample at 5–10 Hz.
+Show a frame with projected lines, IDs and teams, a short preview, observed
+ball coverage, identity errors, stats, runtime and disk estimates.
+Wait for approval before processing the rest.
 
-Generá tracking nativo, CSV, JSON y un dashboard móvil con marcador,
-cronología, comparación por equipo, mi ficha frente al resto, fichas,
-rankings, pases, posesión, mapas y comparador. Separá observados de
-estimados. Señalá intervalos dudosos, cobertura y límites de cada métrica.
-No inventes eventos, autores, asistencias ni valores físicos sin escala.
+Process overlapping blocks with resumable checkpoints. Keep tracker
+fragments separate from persistent player identities. Give me a local page
+to name players and flag tracks for merging or splitting. Allow team changes
+and rotating keepers. Never assign a name based on facial resemblance.
+Review confirmed and possible goals with zoomable footage of the goalmouth.
+Show video time, scorer, confidence and the restart separately. Let me
+confirm, correct, reject and export decisions without losing them on reruns.
 
-Para redes proponé tres jugadas con timestamp y motivo. Priorizá una donde
-se vea la pelota. Mostrame un frame antes de exportar. Seguí la jugada
-con zoom suave, abrí el plano al pase, sincronizá el 2D y diferenciá
-estadísticas de la jugada y del partido. Usá nombres y fotos autorizados.
-Mantené mis archivos locales. No publiques nada. Para retomar dejá el
-estado en trabajo/progreso.json y un resumen de lo que sigue.
+Produce native tracking, CSV, JSON and a mobile dashboard with score,
+timeline, team comparison, my stats versus the other players, individual
+profiles, rankings, passes, possession, heatmaps and a two-player comparison.
+Separate observations from estimates. Flag unreliable intervals and explain
+coverage and limitations for each metric. Never invent events, scorers,
+assists or physical measurements without a scale.
+
+For social media, propose three plays with timestamps and a one-line
+reason for each. Favor clear ball visibility. Show a still for approval
+before rendering. Follow the play with smooth zoom, pull back on the pass,
+synchronize the 2D replay and label play stats separately from match totals.
+Use authorized names and images only. Keep my files local. Publish nothing.
+Save work/progress.json and a short handoff for the next session.
 ```
 
-**Para otra sesión:** «Retomá el proyecto local. Leé AGENTS.md, trabajo/progreso.json y la guía de la etapa activa. Verificá los archivos existentes y continuá sin repetir el procesamiento aprobado».
+## Resume in a new session
+
+```text
+Resume my local project. Read AGENTS.md, work/progress.json and the guide
+for the current stage. Check the existing outputs and continue without
+rerunning approved work.
+```

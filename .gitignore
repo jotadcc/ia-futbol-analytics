@@ -1,8 +1,11 @@
-# Archivos locales y material privado
+# Local files and private media
 .DS_Store
 .venv/
 __pycache__/
 .env*
+work/
+data/
+# Legacy output directories
 trabajo/
 datos/
 pitch-replay/
@@ -21,10 +24,10 @@ pitch-replay/
 *.jpeg
 *.jpg
 *.png
-!media/portada.jpg
+!media/cover.jpg
 *.csv
 *.json
-!ejemplo.json
+!example.json
 *.log
 *.zip
 *.pem

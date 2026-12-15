@@ -1,40 +1,40 @@
-# Bitácora de la prueba de concepto
+# Case study · One camera, one amateur match
 
-## Con qué se trabajó
+## Equipment and software
 
-| Componente | En esta prueba |
+| Component | What we used |
 | --- | --- |
-| Equipo | MacBook Pro M2, Apple Silicon, macOS, sin CUDA |
-| Captura | Insta360 fija, cancha techada, plano panorámico ya exportado |
-| Archivo de entrada | MP4, HEVC Main, 3840×2160, 30000/1001 fps, unos 50 Mb/s, audio AAC estéreo 48 kHz |
-| Duración y tamaño | 1 h 07 min 57,63 s, unos 25,6 GB |
-| Entorno | Python 3.12, uv, PyTorch con MPS, RF-DETR Nano COCO, OpenCV, NumPy, SciPy, pandas y FFmpeg |
-| Base | [pitch-replay de Sujar Henry](https://github.com/Sujar-Henry/pitch-replay/tree/20b7ec3e065b985c10953300f9d732962dbe26c4), demo offline, extracción inicial, contrato, stats y render |
-| Adaptaciones con Astra | Mosaicos, seguimiento específico, calibración, candidatos de pelota, revisión de identidades y goles, métricas propias, dashboard y clips |
-| Revisión humana | Identidad, nombres, cambios de pechera, goles, autorías y corrección de secuencias |
+| Computer | MacBook Pro M2, Apple Silicon, macOS, no CUDA |
+| Capture | Fixed Insta360 camera, covered pitch, framed panoramic export |
+| Input | MP4, HEVC Main, 3840×2160, 30000/1001 fps, roughly 50 Mb/s, 48 kHz stereo AAC |
+| Duration and size | 1 h 07 min 57.63 s, about 25.6 GB |
+| Environment | Python 3.12, uv, PyTorch with MPS, RF-DETR Nano COCO, OpenCV, NumPy, SciPy, pandas and FFmpeg |
+| Foundation | [Sujar Henry’s pitch-replay](https://github.com/Sujar-Henry/pitch-replay/tree/20b7ec3e065b985c10953300f9d732962dbe26c4) for the offline demo, initial extraction, tracking format, stats and rendering |
+| Custom work with Astra | Tiling, match-specific tracking, calibration, ball candidates, identity and goal review, custom metrics, dashboard and clips |
+| Human review | Identities, names, bib changes, goals, scorers and timing corrections |
 
-En la instalación inicial se registraron torch 2.15.0, rfdetr 1.7.1 y supervision 0.28.0. Usá el lock del commit y registrá las versiones efectivas en tu máquina. El modelo de lenguaje ayudó a programar y revisar. El detector y el procesamiento numérico corrieron localmente. No se midió una división porcentual del trabajo entre herramientas.
+The initial setup recorded torch 2.15.0, rfdetr 1.7.1 and supervision 0.28.0. Use the pinned lockfile and record the actual versions on your machine. The language model helped write and review code. Detection and numerical processing ran locally. We did not measure a percentage split between tools.
 
-## Qué cambió después de probarlo
+## What changed after testing
 
-- **El inicio engañaba.** Se repartían pecheras. En 120 s solo 20 de 90 fragmentos tenían alguna observación aceptada. No eran 90 personas. La detección inicial tardó unos 904 s con ese diseño. Elegimos una segunda muestra en juego. El tiempo de esa primera versión no predice el del proceso final.
-- **Conservar detalle importó.** La primera prueba muestreaba cada seis cuadros, con lote de dos. Para el partido se guardaron detecciones cada cinco cuadros, cerca de 6 Hz, por bloques de unos 60 s. Se combinaron siete teselas de 640 px y cuatro de 1290 px sobre franjas de la imagen, con entrada de red de 384 px. Las franjas eran propias de esa cámara. La estrategia de 5 min con 10 s de solape es una opción de consolidación.
-- **La cámara fija necesitó validación.** Faltaban pesos automáticos de cancha. Se usaron corrección radial y ajuste manual, control de desplazamientos y dos cortes cerca de 28:24,5 y 57:25,4. Una unión de archivos puede omitir juego. Se pasó de 105×68 normalizado a una escala estimada de 43×20,4 m. No fue una medición física.
-- **Equipo y persona son distintos.** Hubo 15 jugadores, tres cambios individuales de equipo y arqueros rotativos. Un equipo llevaba pechera naranja y el otro camisetas variadas. El ID transitorio de una jugada no servía como identificador de todo el partido.
-- **La pelota se trababa.** Se combinaron candidatos, descarte de objetos fijos y selección temporal con huecos. Para la jugada social se revisó la trayectoria a mayor frecuencia. Una animación fluida puede seguir siendo incorrecta.
-- **El marcador cambió.** De 9–9 provisional a 9–10 tras revisar definiciones, posibles goles y saques. Una marca de tiempo apuntaba a la reanudación. Hubo que buscar el gol anterior. Para la autoría fue decisivo saber en qué equipo jugaba la persona en ese momento.
-- **Salida.** El clip de ejemplo dura 30 s a 1080p y 30 fps, sin audio. La prueba aparte de 10 minutos en 4K con marcador integrado tardó unos 5 min 21 s usando VideoToolbox. Es tiempo de exportación, no de análisis.
+- **The opening was misleading.** Players were putting on bibs. Only 20 of 90 track fragments had an accepted observation in the first 120 seconds. A fragment count is not a player count. Initial detection took about 904 seconds with that configuration. We chose a second sample during active play. The first benchmark does not predict the final pipeline’s runtime.
+- **Small details mattered.** The pilot sampled every sixth frame in batches of two. Whole-match detection saved every fifth frame, about 6 Hz, in roughly 60-second blocks. We combined seven 640 px tiles and four 1290 px tiles across camera-specific bands, with 384 px network input. Five-minute windows with ten seconds of overlap are an option for consolidation.
+- **A fixed camera still needed checks.** We lacked automatic pitch weights. We used radial correction and manual fitting, monitored drift and identified cuts around 28:24.5 and 57:25.4. Joined files can omit play. We moved from normalized 105×68 coordinates to an estimated 43×20.4 m pitch. We did not physically measure it.
+- **Team and identity are separate.** There were 15 players, three players who switched teams and rotating goalkeepers. One team wore orange bibs. The other wore assorted shirts. A temporary ID from one play could not identify someone throughout the match.
+- **The ball stuttered.** We combined candidates, removed stationary objects and selected trajectories over time with gaps. We reviewed the featured play at higher frequency. A smooth animation can still be wrong.
+- **The score changed.** A provisional 9–9 became 9–10 after reviewing finishes, possible goals and restarts. One timestamp pointed to a restart. We had to look back for the actual goal. Scorer attribution depended on the player's team at that moment.
+- **Exports.** The example clip is 30 seconds at 1080p and 30 fps, without audio. A separate ten-minute 4K test with a burned-in scoreboard took about 5 min 21 s using VideoToolbox. This measures export time only.
 
-## Margen de error y elección de IA
+## Accuracy and model choice
 
-En una revisión manual aproximada se consideraron correctos unos 27 de 40 pases sugeridos. Eso describe esos candidatos, no cuántos pases reales se perdieron. En otra muestra hubo unos 13 aciertos sobre 20 cambios de posesión. La pelota pudo ubicarse cerca de tres cuartas partes del tiempo. Las muestras son pequeñas y específicas. No hay un margen universal ni una garantía de repetición.
+In a manual check, roughly 27 of 40 suggested passes looked correct. That sample says nothing about how many real passes were missed. In a separate sample, about 13 of 20 possession changes looked correct. The ball could be located about three quarters of the time. These are small, match-specific samples. There is no universal margin of error.
 
-| Si cambia… | Qué verificar antes de continuar |
+| What changes | What to check before proceeding |
 | --- | --- |
-| Agente o modelo de lenguaje | Si puede ejecutar comandos, ver imágenes y mantener contexto. Exigí artefactos y pruebas. Un agente solo de texto necesita validación visual humana. |
-| Detector, pesos o resolución | Compará el mismo tramo etiquetado, separando personas y pelota, cerca y lejos. Medí falsos positivos y omisiones. |
-| Tracker o muestreo | Contá cambios de identidad, fragmentación y duración de huecos tras cruces. |
-| Lente, escala o posición | Repetí calibración y revisá error lejos de la cámara. Velocidad y distancia dependen de escala, suavizado y continuidad. |
-| Reglas de eventos | Medí aciertos sobre candidatos y omisiones en tramos vistos completos. Informá numerador, denominador y tiempo sin evidencia. |
+| Agent or language model | Can it run commands, inspect images and preserve context? Require artifacts and tests. A text-only agent needs human visual review. |
+| Detector, weights or resolution | Compare the same labeled sample. Separate people from the ball and near from far. Measure false positives and misses. |
+| Tracker or sampling | Count ID switches, fragmentation and gaps after crossings. |
+| Lens, scale or placement | Recalibrate and check distant areas. Speed and distance depend on scale, smoothing and continuity. |
+| Event rules | Measure correct candidates and missed events in fully reviewed windows. Report numerator, denominator and time with missing evidence. |
 
-Conservá las decisiones en archivos pequeños. Para comparar versiones usá el mismo conjunto de validación separado del que usaste para ajustar parámetros. Nunca traslades estas cifras a otro partido.
+Keep decisions in small files. Compare versions on a consistent validation set separate from tuning samples. Recheck every estimate on each new match.

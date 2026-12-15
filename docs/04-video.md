@@ -1,36 +1,36 @@
-# 4 · Del tracking a un clip
+# 4 · From tracking to video
 
-Todos los paneles consultan el mismo reloj. Para el cuadro i de un clip a 30 fps usá `t_video = inicio + i/30` y buscá por PTS. No trates 29,97 como 30 durante una hora. Si hay cortes o cadencia variable guardá el mapeo al original. Alineá audio y video con el mismo origen.
+Drive every panel from the same clock. For frame i at 30 fps, use `video_time = start + i/30` and look up the source by PTS. Treating 29.97 as 30 for an hour causes drift. Keep a source mapping across cuts and variable frame rates. Use the same origin for audio and video.
 
-## Repetición y mapas
+## Replay and heatmaps
 
-Desde el clon instalado, con un clip válido en `trabajo/muestra`:
-
-```sh
-uv run --no-sync pitch-replay render ../trabajo/muestra -o ../trabajo/replay.mp4 --trails --no-hud
-uv run --no-sync pitch-replay render ../trabajo/muestra -o ../trabajo/calor.mp4 --heatmap home --no-hud --no-labels
-ffmpeg -v error -sseof -1 -i ../trabajo/calor.mp4 -update 1 ../trabajo/calor.png
-```
-
-Repetí para away y para subconjuntos por tiempo. Verificá qué intervalo acumula el render. Para mapas en segundos por celda, calculá también las grillas propias a partir de posiciones válidas. Si la plantilla reglamentaria deforma tu cancha, adaptá el dibujo y validá con los mismos puntos de control del video.
-
-## Guion visual sin relato
-
-- Seleccioná tres ventanas de 30 s con buena cobertura y una interacción clara. Mostrá timestamps y un motivo por opción. Preferí una jugada legible a una donde la pelota desaparece. Reprocesá a frecuencia original el tramo elegido y corregí con fotogramas clave documentados cuando haga falta.
-- Presentá un frame para aprobación. Salida social MP4 H.264 1920×1080, yuv420p, 30 fps, 900 cuadros, faststart, menos de 512 MB. Verificá audio autorizado, tamaño, sincronía y legibilidad en celular.
-- Arriba, título editable, cuenta autorizada y marcador de la jugada. Original limpio en dos tercios del ancho. Recorte suave con margen para el receptor y apertura al soltar el pase. A la derecha cancha 2D con colores, anillo del destacado y pelota amarilla con estela breve, debajo su mapa. Usá puntos interpolados solo entre observaciones cercanas. No suavices a través de cortes.
-- Abajo, línea temporal con eventos y velocidad, 4–6 tarjetas personales y totales por equipo. Rotulá qué corresponde al clip y qué corresponde al partido. Si no hay escala, omití km/h y metros.
-- Alternativa para goles: original panorámico arriba y, abajo, reloj, marcador, 2D y leyenda. Tomá 20–30 s previos y unos segundos posteriores. Un resumen de 3–5 min puede cerrar con mapas por equipo.
-
-## Marcador para el partido completo
-
-Generá un ASS desde los goles confirmados. Mostrá el tiempo del video. Construí una línea autocontenida por segundo y cortala en el instante exacto de cada gol y al terminar su aviso. Evitá capas simultáneas largas. Revisá inicio, búsqueda hacia adelante, antes y después de cada cambio, y final. Corregí el momento de cada gol sobre el arco. Nunca desplaces todos los goles por un único ejemplo.
-
-Para reproducción local probá el ASS externo con el MP4 en VLC. El MKV permite incluir la pista sin recomprimir, a costa de otra copia de tamaño similar. Para conservar el aspecto del marcador al compartir, integralo en la imagen de una copia. Probá diez minutos antes de exportar todo. Ejemplo con FFmpeg compilado con libass, desde una carpeta de prueba con inicio en el segundo cero:
+From the installed upstream clone, with a valid clip in `work/sample`, run the following commands.
 
 ```sh
-time ffmpeg -n -i original.mp4 -i marcador.ass -map 0:v:0 -map '0:a?' -map 1:s:0 -c copy -disposition:s:0 default local.mkv
-time ffmpeg -n -i original.mp4 -t 600 -vf "ass=marcador.ass" -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a aac -movflags +faststart prueba.mp4
+uv run --no-sync pitch-replay render ../work/sample -o ../work/replay.mp4 --trails --no-hud
+uv run --no-sync pitch-replay render ../work/sample -o ../work/heatmap.mp4 --heatmap home --no-hud --no-labels
+ffmpeg -v error -sseof -1 -i ../work/heatmap.mp4 -update 1 ../work/heatmap.png
 ```
 
-En Apple Silicon probá `-c:v h264_videotoolbox -b:v 42M` en lugar de libx264 y CRF para 4K. Verificá rango de color, soporte del encoder y espacio libre. El ejemplo con ASS integrado recodifica video. Para empezar en otro minuto hay que desplazar los tiempos del ASS o restaurar PTS originales antes del filtro. No publiques automáticamente.
+Repeat for away and for each half. Verify which interval the renderer accumulates. For seconds per cell, also calculate grids from valid positions. If regulation markings distort a small pitch, adapt the drawing and validate it against the same video landmarks.
+
+## Design a clip without narration
+
+- Pick three 30-second windows with good coverage and a clear interaction. Provide timestamps and one reason per play. Favor visible ball movement. Reprocess the chosen play at source frame rate and document any manually corrected keyframes.
+- Show a still for approval. Target MP4 H.264, 1920×1080, yuv420p, 30 fps, 900 frames, faststart and under 512 MB. Check audio permissions, size, sync and phone readability.
+- Place an editable title, authorized account and score at the time of the play at the top. Give the clean source video two thirds of the width. Crop smoothly, leave room for the receiver and pull back on a pass. Put the 2D pitch on the right with team colors, a ring around the featured player and a yellow ball with a short trail. Place the player's heatmap below. Interpolate only between nearby observations. Never smooth across cuts.
+- Below the video, include a timeline with events and speed, four to six individual cards and team totals. Label play stats and match totals separately. Omit km/h and meters without scale.
+- For goals, try a clean panorama above a clock, scoreboard, 2D pitch and legend. Include 20–30 seconds of buildup and a few seconds after the finish. End a three-to-five-minute highlights video with heatmaps for both teams.
+
+## Full-match scoreboard
+
+Generate an ASS subtitle file from confirmed goals. Display video time. Build a self-contained line for each second and split it at the exact goal time and the end of the goal notice. Avoid long overlapping layers. Check startup, seeking, both sides of each score change and the ending. Adjust goal times individually against goalmouth footage. Never shift every goal based on one example.
+
+For local viewing, load the external ASS alongside the MP4 in VLC. An MKV can hold the track without recompression but requires another copy of similar size. To keep the design visible when sharing, burn the graphics into a separate video. Test ten minutes before exporting the full match. These examples assume FFmpeg with libass, a test folder and a start time of zero.
+
+```sh
+time ffmpeg -n -i original.mp4 -i scoreboard.ass -map 0:v:0 -map '0:a?' -map 1:s:0 -c copy -disposition:s:0 default local.mkv
+time ffmpeg -n -i original.mp4 -t 600 -vf "ass=scoreboard.ass" -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a aac -movflags +faststart test.mp4
+```
+
+On Apple Silicon, try `-c:v h264_videotoolbox -b:v 42M` in place of libx264 and CRF for 4K. Check color range, encoder availability and free space. Burning in the scoreboard re-encodes the video. For an excerpt starting later, shift subtitle times or restore source PTS before applying the filter. Never upload automatically.
